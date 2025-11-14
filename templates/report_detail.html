@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ report.title }}{% endblock %}
+
+{% block content %}
+    <h1>{{ report.title }}</h1>
+    <p><strong>Status:</strong> {{ report.status }}</p>
+    <p><strong>Location:</strong> {{ report.location_text }}</p>
+    
+    <div class="photo-gallery">
+        <div>
+            <h3>Before</h3>
+            {% if report.photo_before %}
+                <img src="{{ report.photo_before.url }}" alt="Before photo" style="width:100%;">
+            {% else %}
+                <p>No "Before" photo was submitted.</p>
+            {% endif %}
+        </div>
+        <div>
+            <h3>After</h3>
+            {% if report.photo_after %}
+                <img src="{{ report.photo_after.url }}" alt="After photo" style="width:100%;">
+            {% else %}
+                <p>Resolution photo not yet uploaded.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <hr style="margin: 2rem 0;">
+    <h2>Feedback</h2>
+
+    {% if report.status == 'Resolved' and user == report.author and not report.feedback_rating %}
+        <div class="form-container" style="background: var(--light-gray); padding: 2rem;">
+            <h4>Your feedback is important!</h4>
+            <p>Please rate the resolution of this issue.</p>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <p>
+                    <label>{{ feedback_form.feedback_rating.label }}:</label>
+                    {{ feedback_form.feedback_rating }}
+                </p>
+                <p>
+                    <label>{{ feedback_form.feedback_comment.label }}:</label>
+                    {{ feedback_form.feedback_comment }}
+                </p>
+                
+                <button type="submit" class="btn">Submit Feedback</button>
+            </form>
+        </div>
+    
+    {% elif report.feedback_rating %}
+        <h4>Your Submitted Feedback</h4>
+        <div class="faq-item" style="background: #f0f0f0;"> <p><strong>Rating:</strong> 
+                {% if report.feedback_rating == 5 %} ★★★★★
+                {% elif report.feedback_rating == 4 %} ★★★★☆
+                {% elif report.feedback_rating == 3 %} ★★★☆☆
+                {% elif report.feedback_rating == 2 %} ★★☆☆☆
+                {% else %} ★☆☆☆☆
+                {% endif %}
+            </p>
+            {% if report.feedback_comment %}
+                <p><strong>Your Comment:</strong><br>{{ report.feedback_comment|linebreaks }}</p>
+            {% endif %}
+        </div>
+
+    {% elif report.status != 'Resolved' %}
+        <p>Feedback can be submitted once this report is marked as "Resolved" by an admin.</p>
+        
+    {% elif user != report.author %}
+        <p>Only the author of this report can submit feedback.</p>
+    {% endif %}
+    <br>
+    <a href="{% url 'home' %}" style="margin-top: 1rem; display: inline-block;">← Back to Map</a>
+    
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Community Info{% endblock %}
+
+{% block content %}
+    <h1>Community Info</h1>
+    
+    <section class="bulletin-board">
+        <h2>Community Bulletin Board</h2>
+        
+        {% for bulletin in bulletins %}
+            <article class="bulletin-post">
+                <h3>{{ bulletin.title }}</h3>
+                <p><small>Posted: {{ bulletin.published_at|date:"F d, Y" }}</Gmall></p>
+                <p>{{ bulletin.content|linebreaks }}</p>
+            </article>
+        {% empty %}
+            <p>No community bulletins at this time.</p>
+        {% endfor %}
+    </section>
+    
+    <section class="faq-list">
+        <h2>City FAQs</h2>
+        
+        {% for faq in faqs %}
+            <article class="faq-item">
+                <h4>Q: {{ faq.question }}</h4>
+                <p>A: {{ faq.answer }}</p>
+            </article>
+        {% empty %}
+            <p>No FAQs have been added yet.</p>
+        {% endfor %}
+    </section>
+    
+{% endblock %}

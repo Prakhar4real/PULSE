@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit a New Report{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Submit a New Report</h2>
+    <p>Find the issue on the map, click to drop a pin, or use the button to find your current location.</p>
+    
+    <button type="button" id="locate-btn" class="btn btn-secondary" style="margin-bottom: 15px;">
+        
+    Find My Location 📍
+</button>
+    
+    <div id="map" style="height: 350px; border-radius: 8px; margin-bottom: 20px;"></div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        {{ form.latitude }}
+        {{ form.longitude }}
+
+        <p>
+            <label for="id_title">Title:</label>
+            {{ form.title }}
+        </p>
+        <p>
+            <label for="id_description">Description:</label>
+            {{ form.description }}
+        </p>
+        <p>
+            <label for="id_location_text">Location Details (e.g., street name, landmark):</label>
+            {{ form.location_text }}
+        </p>
+        <p>
+            <label for="id_photo_before">'Before' Photo:</label>
+            {{ form.photo_before }}
+        </p>
+        
+        <button type="submit" class="btn">Submit Report</button>
+    </form>
+</div>
+
+<script>
+    // Set a default location
+    const defaultLat = 28.3673;
+    const defaultLng = 77.5373;
+
+    // Initialize the map
+    const map = L.map('map').setView([defaultLat, defaultLng], 15);
+
+    // Add the map "tiles"
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    // Create a marker
+    let marker = L.marker([defaultLat, defaultLng]).addTo(map)
+        .bindPopup('Your selected location')
+        .openPopup();
+
+    // Find our hidden form fields
+    const latInput = document.querySelector("#id_latitude");
+    const lngInput = document.querySelector("#id_longitude");
+
+    // Set the hidden form fields to the default value
+    latInput.value = defaultLat.toFixed(7);
+    lngInput.value = defaultLng.toFixed(7);
+
+    // This function runs every time the user clicks the map
+    function onMapClick(e) {
+        const coords = e.latlng;
+        latInput.value = coords.lat.toFixed(7);
+        lngInput.value = coords.lng.toFixed(7);
+        marker.setLatLng(coords);
+    }
+    map.on('click', onMapClick);
+
+
+    // --- 2. THIS IS THE NEW JAVASCRIPT FOR THE BUTTON ---
+
+    // Find the new button
+    const locateBtn = document.querySelector("#locate-btn");
+
+    // Add a click listener to the button
+    locateBtn.addEventListener("click", () => {
+        // Check if the browser supports geolocation
+        if ("geolocation" in navigator) {
+            
+            // Ask the browser for the location
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    // SUCCESS! We have the location
+                    const userLat = position.coords.latitude;
+                    const userLng = position.coords.longitude;
+
+                    // Center the map on the user's location
+                    map.setView([userLat, userLng], 17); // Zoom in closer (17)
+
+                    // Move the pin to that location
+                    marker.setLatLng([userLat, userLng]);
+
+                    // Update the hidden form fields
+                    latInput.value = userLat.toFixed(7);
+                    lngInput.value = userLng.toFixed(7);
+                },
+                (error) => {
+                    // ERROR! User denied permission or it failed
+                    console.error("Error getting location: ", error);
+                    alert("Could not get your location. Please click on the map to set it manually.");
+                }
+            );
+        } else {
+            alert("Sorry, your browser doesn't support geo-location.");
+        }
+    });
+</script>
+{% endblock %}
